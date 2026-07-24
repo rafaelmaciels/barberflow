@@ -1,4 +1,6 @@
-# ✂️ BarberFlow
+<p align="center">
+<img src="docs/screenshots/logobarberflow.png" alt="Logo BarberFlow" width="600">
+</p>
 
 <p align="center">
 
@@ -520,17 +522,19 @@ docs/screenshots/
 
 Exemplo:
 
-```markdown
-![Login](docs/screenshots/login.png)
+<p align="center">
+  <img src="docs/screenshots/agendamentohome.jpeg" alt="Agenda" width="600">
+  <img src="docs/screenshots/login.jpeg" alt="Login" width="600">
+  <img src="docs/screenshots/dashboard.jpeg" alt="Dashboard" width="600">
+  <img src="docs/screenshots/agenda.jpeg" alt="Agenda" width="600">
+  <img src="docs/screenshots/barbeiros.jpeg" alt="Barbeiros" width="600">
+  <img src="docs/screenshots/servicos.jpeg" alt="Serviços" width="600">
+  <img src="docs/screenshots/relatorios.jpeg" alt="Relatórios" width="600">
+  <img src="docs/screenshots/financeiro.jpeg" alt="Financeiro" width="600">
+  <img src="docs/screenshots/newuser.jpeg" alt="Novo User" width="600">
+  <img src="docs/screenshots/configuracoes.jpeg" alt="Configurações" width="600">
+</p>
 
-![Dashboard](docs/screenshots/dashboard.png)
-
-![Agenda](docs/screenshots/agenda.png)
-
-![Fila](docs/screenshots/fila.png)
-
-![Financeiro](docs/screenshots/financeiro.png)
-```
 
 ---
 

@@ -85,7 +85,7 @@
     <div class="row mb-5 order-1 order-lg-3">
         <div class="col-12">
             <div class="card shadow-sm border-0 rounded-4">
-                <div class="card-header border-0 pt-4 pb-0 px-4 bg-white">
+                <div class="card-header border-0 pt-4 pb-0 px-4 bg-transparent">
                     <div class="d-flex justify-content-between align-items-center">
                         <h5 class="fw-bold mb-0 text-primary">
                             <i class="fa-solid fa-people-arrows me-2"></i> Fila de Atendimento (Hoje)
@@ -102,7 +102,7 @@
                     @else
                         <div class="table-responsive">
                             <table class="table table-hover align-middle mb-0" id="live-queue-table">
-                                <thead class="table-light">
+                                <thead>
                                     <tr>
                                         <th>Cliente</th>
                                         <th>Serviço</th>
