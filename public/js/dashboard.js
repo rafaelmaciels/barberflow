@@ -30,19 +30,22 @@ document.addEventListener('DOMContentLoaded', function() {
             const selectElement = this;
             const oldValue = this.dataset.oldValue;
             
-            // Define colors based on status for quick UI feedback
-            const colors = {
-                'agendado': 'inherit',
-                'em_atendimento': '#fff3cd',
-                'concluido': '#d1e7dd',
-                'remarcado': '#cff4fc',
-                'cancelado': '#f8d7da'
+            // Define classes based on status for quick UI feedback
+            const statusClasses = {
+                'agendado': '',
+                'em_atendimento': 'table-warning',
+                'concluido': 'table-success',
+                'remarcado': 'table-info',
+                'cancelado': 'table-danger'
             };
 
             const sendStatusUpdate = (paymentMethod = null, novaData = null, novaHora = null) => {
                 selectElement.disabled = true;
                 if(row && newStatus !== 'remarcado') { // remarcado doesn't change color until done
-                    row.style.backgroundColor = colors[newStatus] || 'inherit';
+                    row.classList.remove('table-warning', 'table-success', 'table-info', 'table-danger');
+                    if (statusClasses[newStatus]) {
+                        row.classList.add(statusClasses[newStatus]);
+                    }
                 }
 
                 const bodyData = { status: newStatus };

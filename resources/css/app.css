@@ -199,5 +199,15 @@ body {
 .table > :not(caption) > * > * {
     background-color: transparent;
     color: var(--bs-body-color);
-    border-bottom-color: var(--bs-border-color-translucent);
 }
+
+/* SweetAlert2 Dark Mode Adapters */
+[data-bs-theme="dark"] .swal2-popup { background-color: var(--bs-secondary-bg); color: var(--bs-body-color); }
+[data-bs-theme="dark"] .swal2-title, [data-bs-theme="dark"] .swal2-html-container { color: var(--bs-body-color); }
+[data-bs-theme="dark"] .swal2-icon { border-color: rgba(255, 255, 255, 0.2); color: rgba(255, 255, 255, 0.7); }
+[data-bs-theme="dark"] .swal2-icon.swal2-question { border-color: #87adbd; color: #87adbd; }
+[data-bs-theme="dark"] .swal2-icon.swal2-success { border-color: #a5dc86; color: #a5dc86; }
+[data-bs-theme="dark"] .swal2-icon.swal2-error { border-color: #f27474; color: #f27474; }
+[data-bs-theme="dark"] .swal2-input, [data-bs-theme="dark"] .swal2-select, [data-bs-theme="dark"] .swal2-textarea { background-color: var(--bs-tertiary-bg); color: var(--bs-body-color); border-color: var(--bs-border-color); }
+[data-bs-theme="dark"] .swal2-input:focus, [data-bs-theme="dark"] .swal2-select:focus, [data-bs-theme="dark"] .swal2-textarea:focus { box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.25); border-color: var(--bs-primary); }
+[data-bs-theme="dark"] .swal2-validation-message { background: var(--bs-tertiary-bg); color: var(--bs-body-color); }

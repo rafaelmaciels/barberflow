@@ -273,11 +273,11 @@
 .uppercase { text-transform: uppercase; } 
 .tracking-wider { letter-spacing: 0.05em; }
 .queue-row-item { transition: all 0.2s ease-in-out; }
-.queue-row-item:hover { background-color: #f8f9fa; }
+.queue-row-item:hover { background-color: var(--bs-secondary-bg); }
 /* Time badge in modal */
 .time-slot { cursor: pointer; transition: all 0.2s; }
 .time-slot:hover { transform: translateY(-2px); }
-.time-slot.selected { background-color: #0d6efd !important; color: white !important; border-color: #0d6efd !important; }
+.time-slot.selected { background-color: var(--bs-primary) !important; color: white !important; border-color: var(--bs-primary) !important; }
 </style>
 
 <!-- Modal Remarcação -->
@@ -291,12 +291,12 @@
       <div class="modal-body p-4">
         
         <div class="mb-4">
-            <label class="form-label fw-bold text-secondary mb-2">Nova Data</label>
-            <input type="date" class="form-control form-control-lg bg-light border-0 shadow-sm" id="reschedule-date" min="{{ date('Y-m-d') }}">
+            <label class="form-label fw-bold mb-2">Nova Data</label>
+            <input type="date" class="form-control form-control-lg border shadow-sm" id="reschedule-date" min="{{ date('Y-m-d') }}">
         </div>
 
         <div class="mb-3">
-            <label class="form-label fw-bold text-secondary mb-2">Horários Disponíveis</label>
+            <label class="form-label fw-bold mb-2">Horários Disponíveis</label>
             <div id="reschedule-times-container" class="d-flex flex-wrap gap-2">
                 <div class="text-muted small w-100"><i class="fa-solid fa-circle-info me-1"></i> Selecione uma data primeiro para ver os horários.</div>
             </div>
@@ -311,7 +311,7 @@
 
       </div>
       <div class="modal-footer border-0 pt-0">
-        <button type="button" class="btn btn-light rounded-pill px-4 fw-semibold" id="btn-cancel-reschedule" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-outline-secondary rounded-pill px-4 fw-semibold" id="btn-cancel-reschedule" data-bs-dismiss="modal">Cancelar</button>
         <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" id="btn-confirm-reschedule" disabled>Confirmar</button>
       </div>
     </div>
