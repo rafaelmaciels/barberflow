@@ -1,5 +1,6 @@
-﻿﻿﻿import './bootstrap';
-import 'bootstrap';
+﻿﻿import './bootstrap';
+import * as bootstrap from 'bootstrap';
+window.bootstrap = bootstrap;
 
 // Função para aplicar o tema no HTML e atualizar ícones
 function applyTheme(theme) {

@@ -112,6 +112,7 @@ Indicadores em tempo real:
 - Serviços mais vendidos
 - Faturamento diário
 - Faturamento mensal
+- [x] **Remarcação Ágil**: Janela interativa para reagendar clientes diretamente da fila, atualizando os dados em tempo real sem recarregamentos.
 
 ---
 

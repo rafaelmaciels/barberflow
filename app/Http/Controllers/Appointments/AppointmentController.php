@@ -118,7 +118,9 @@ class AppointmentController extends Controller
     public function updateStatus(Request $request, $id)
     {
         $request->validate([
-            'status' => 'required|in:agendado,em_atendimento,concluido,cancelado,remarcado'
+            'status' => 'required|in:agendado,em_atendimento,concluido,cancelado,remarcado',
+            'data' => 'nullable|date',
+            'hora' => 'nullable'
         ]);
 
         $appointment = $this->appointmentService->getAppointment($id);
@@ -128,6 +130,12 @@ class AppointmentController extends Controller
 
         $oldStatus = $appointment->status;
         $appointment->status = $request->status;
+        
+        if ($request->status === 'remarcado' && $request->has('data') && $request->has('hora')) {
+            $appointment->data = $request->data;
+            $appointment->hora = $request->hora;
+        }
+
         $appointment->save();
 
         // Se o status mudou para concluído, gera a entrada financeira automaticamente

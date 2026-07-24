@@ -143,12 +143,12 @@
                                                 </a>
                                             </td>
                                             <td>
-                                                <select class="form-select form-select-sm status-select fw-semibold" data-id="{{ $apt->id }}">
+                                                <select class="form-select form-select-sm status-select fw-semibold" data-id="{{ $apt->id }}" data-barber-id="{{ $apt->barber_id }}">
                                                     <option value="agendado" {{ $apt->status == 'agendado' ? 'selected' : '' }}>Agendado (Aguardando)</option>
                                                     <option value="em_atendimento" {{ $apt->status == 'em_atendimento' ? 'selected' : '' }}>Em Atendimento</option>
-                                                    <option value="concluido">Atendido (Concluído)</option>
+                                                    <option value="concluido" {{ $apt->status == 'concluido' ? 'selected' : '' }}>Atendido (Concluído)</option>
+                                                    <option value="cancelado" {{ $apt->status == 'cancelado' ? 'selected' : '' }}>Cliente Cancelou</option>
                                                     <option value="remarcado" {{ $apt->status == 'remarcado' ? 'selected' : '' }}>Remarcado</option>
-                                                    <option value="cancelado">Cancelado</option>
                                                 </select>
                                             </td>
                                             <td>
@@ -274,144 +274,49 @@
 .tracking-wider { letter-spacing: 0.05em; }
 .queue-row-item { transition: all 0.2s ease-in-out; }
 .queue-row-item:hover { background-color: #f8f9fa; }
+/* Time badge in modal */
+.time-slot { cursor: pointer; transition: all 0.2s; }
+.time-slot:hover { transform: translateY(-2px); }
+.time-slot.selected { background-color: #0d6efd !important; color: white !important; border-color: #0d6efd !important; }
 </style>
 
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const statusSelects = document.querySelectorAll('.status-select');
-    
-    statusSelects.forEach(select => {
-        select.addEventListener('change', function() {
-            const appointmentId = this.getAttribute('data-id');
-            const newStatus = this.value;
-            const row = document.getElementById('queue-row-' + appointmentId);
-            const selectElement = this;
-            
-            // Disable select during request
-            selectElement.disabled = true;
+<!-- Modal Remarcação -->
+<div class="modal fade" id="rescheduleModal" tabindex="-1" aria-labelledby="rescheduleModalLabel" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow-lg">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold text-primary" id="rescheduleModalLabel"><i class="fa-solid fa-calendar-day me-2"></i>Remarcar Atendimento</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        
+        <div class="mb-4">
+            <label class="form-label fw-bold text-secondary mb-2">Nova Data</label>
+            <input type="date" class="form-control form-control-lg bg-light border-0 shadow-sm" id="reschedule-date" min="{{ date('Y-m-d') }}">
+        </div>
 
-            // Define colors based on status for quick UI feedback
-            const colors = {
-                'agendado': 'inherit',
-                'em_atendimento': '#fff3cd',
-                'concluido': '#d1e7dd',
-                'remarcado': '#cff4fc',
-                'cancelado': '#f8d7da'
-            };
+        <div class="mb-3">
+            <label class="form-label fw-bold text-secondary mb-2">Horários Disponíveis</label>
+            <div id="reschedule-times-container" class="d-flex flex-wrap gap-2">
+                <div class="text-muted small w-100"><i class="fa-solid fa-circle-info me-1"></i> Selecione uma data primeiro para ver os horários.</div>
+            </div>
+        </div>
 
-            const sendStatusUpdate = (paymentMethod = null) => {
-                selectElement.disabled = true;
-                row.style.backgroundColor = colors[newStatus] || 'inherit';
+        <div id="reschedule-loading" class="text-center py-3 d-none">
+            <div class="spinner-border text-primary spinner-border-sm" role="status">
+                <span class="visually-hidden">Carregando...</span>
+            </div>
+            <span class="ms-2 small text-muted">Buscando horários...</span>
+        </div>
 
-                const bodyData = { status: newStatus };
-                if (paymentMethod) {
-                    bodyData.forma_pagamento = paymentMethod;
-                }
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-light rounded-pill px-4 fw-semibold" id="btn-cancel-reschedule" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" id="btn-confirm-reschedule" disabled>Confirmar</button>
+      </div>
+    </div>
+  </div>
+</div>
 
-                fetch(`/appointments/${appointmentId}/status`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                    },
-                    body: JSON.stringify(bodyData)
-                })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        Swal.fire({
-                            toast: true,
-                            position: 'top-end',
-                            icon: 'success',
-                            title: data.message,
-                            showConfirmButton: false,
-                            timer: 3000
-                        });
-
-                        // Se foi concluído ou cancelado, esmaece e oculta a linha imediatamente
-                        if (newStatus === 'concluido' || newStatus === 'cancelado') {
-                            row.style.transition = 'opacity 0.5s ease';
-                            row.style.opacity = '0';
-                            setTimeout(() => row.remove(), 500);
-                        } else {
-                            // Re-enable if it stays on the queue
-                            selectElement.disabled = false;
-                        }
-
-                        // Atualiza as métricas do painel
-                        fetch('{{ route('dashboard.stats') }}?t=' + new Date().getTime(), {
-                            headers: {
-                                'Cache-Control': 'no-cache',
-                                'Pragma': 'no-cache'
-                            }
-                        })
-                            .then(res => res.json())
-                            .then(stats => {
-                                if(document.getElementById('stat-total-agendamentos')) {
-                                    document.getElementById('stat-total-agendamentos').innerText = stats.totalAgendamentosHoje;
-                                    document.getElementById('stat-agendamentos-concluidos').innerText = stats.agendamentosConcluidos;
-                                    document.getElementById('stat-receita-mensal').innerText = 'R$ ' + stats.receitaMensal;
-                                    document.getElementById('stat-despesa-mensal').innerText = 'R$ ' + stats.despesaMensal;
-                                    
-                                    const lucroEl = document.getElementById('stat-lucro-mensal');
-                                    lucroEl.innerText = 'R$ ' + stats.lucroMensal;
-                                    lucroEl.className = 'fw-bold mb-1 ' + stats.lucroColorClass;
-                                    
-                                    document.getElementById('stat-fila-aguardando').innerText = stats.filaAguardando + ' aguardando';
-                                }
-                            })
-                            .catch(err => console.error('Erro ao buscar stats:', err));
-
-                    } else {
-                        selectElement.disabled = false;
-                        Swal.fire('Erro', data.message || 'Ocorreu um erro ao atualizar o status.', 'error');
-                    }
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    Swal.fire('Erro', 'Ocorreu um erro ao atualizar o status.', 'error');
-                    selectElement.disabled = false;
-                });
-            };
-
-            if (newStatus === 'concluido') {
-                Swal.fire({
-                    title: 'Forma de Pagamento',
-                    text: 'Selecione a forma de pagamento utilizada pelo cliente:',
-                    icon: 'question',
-                    input: 'select',
-                    inputOptions: {
-                        'Pix': 'Pix',
-                        'Crédito': 'Cartão de Crédito',
-                        'Débito': 'Cartão de Débito',
-                        'Espécie': 'Dinheiro (Espécie)'
-                    },
-                    inputPlaceholder: 'Selecione...',
-                    showCancelButton: true,
-                    confirmButtonText: 'Confirmar Fechamento',
-                    cancelButtonText: 'Cancelar',
-                    inputValidator: (value) => {
-                        return new Promise((resolve) => {
-                            if (value !== '') {
-                                resolve();
-                            } else {
-                                resolve('Você precisa selecionar uma forma de pagamento.');
-                            }
-                        });
-                    }
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        sendStatusUpdate(result.value);
-                    } else {
-                        // User cancelled, revert select to old value
-                        window.location.reload();
-                    }
-                });
-            } else {
-                sendStatusUpdate();
-            }
-        });
-    });
-});
-</script>
+<script src="{{ asset('js/dashboard.js') }}?v={{ filemtime(public_path('js/dashboard.js')) }}"></script>
 @endsection
