@@ -21,6 +21,11 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-1
 
+      - name: Install NPM Dependencies and Build
+        run: |
+          npm ci
+          npm run build
+
       - name: Sync Files to S3 Bucket
         run: |
           # Sync everything to S3, excluding .git and github workflow files
