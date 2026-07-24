@@ -39,3 +39,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Correção nos requisitos do `composer.json` (`ext-gd`, `ext-zip` e `php ^8.4`) para permitir o deploy automático com sucesso no ambiente Nixpacks do Railway.
 - Correção de erro de sintaxe Javascript causado por comentários minificados em uma única linha (afetou o agendamento público, calendário de edição e TV).
 - **Dark Mode:** Correção de classes CSS hardcoded (como bg-white) no painel de Fila de Atendimento do Dashboard, permitindo a correta renderização e leitura em modo escuro.
+- **Dark Mode (SweetAlert):** Adição de tema escuro global para todos os modais de notificação interativos (SweetAlert2), além da remoção de fundos amarelos (bg-warning) estáticos no destaque de clientes em atendimento.
