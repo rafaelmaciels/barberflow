@@ -113,8 +113,9 @@ Route::get('/test-db', function () {
 Route::get('/force-migrate', function () {
     try {
         \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+        \Illuminate\Support\Facades\Artisan::call('db:seed', ['--force' => true]);
         $output = \Illuminate\Support\Facades\Artisan::output();
-        return response("Migrações concluídas com sucesso!<br><pre>" . $output . "</pre>");
+        return response("Migrações e Seeders concluídos com sucesso!<br><pre>" . $output . "</pre>");
     } catch (\Exception $e) {
         return response("Erro nas migrações:<br><pre>" . $e->getMessage() . "</pre>");
     }
