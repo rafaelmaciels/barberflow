@@ -24,6 +24,16 @@ O sistema foi projetado para evoluir futuramente para uma plataforma SaaS (Softw
 
 ---
 
+# 🌐 Ambiente de Demonstração (Railway)
+
+Você pode acessar o ambiente de testes oficial (sempre atualizado com a branch `main`) através do link abaixo:
+
+- **Acesso Público / Dashboard:** [https://barberflow-production-4eb7.up.railway.app/](https://barberflow-production-4eb7.up.railway.app/)
+- **E-mail de Acesso (Admin):** `admin@barberflow.com`
+- **Senha:** `password`
+
+---
+
 # 🎯 Objetivos
 
 - Simplicidade de uso
