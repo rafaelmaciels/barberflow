@@ -42,6 +42,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Forçar HTTPS em produção (Railway, Heroku, etc) para evitar erro 419 no CSRF
+        if (config('app.env') === 'production') {
+            \Illuminate\Support\Facades\URL::forceScheme('https');
+        }
+
         \Illuminate\Support\Facades\Gate::define('admin', function (\App\Models\User $user) {
             return $user->isAdmin();
         });
