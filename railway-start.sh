@@ -7,6 +7,9 @@ chmod 777 storage/database.sqlite
 echo "Running migrations..."
 php artisan migrate --force
 
+echo "Linking storage..."
+php artisan storage:link
+
 echo "Starting web server..."
 if [ -f "/assets/scripts/start.sh" ]; then
     echo "Using Nixpacks default Nginx..."
