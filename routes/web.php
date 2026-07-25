@@ -108,3 +108,14 @@ Route::get('/test-db', function () {
         'agendamento' => $appointment->load('barber', 'service')
     ]);
 });
+
+// Rota para forçar migrações (Útil para Railway gratuito sem console)
+Route::get('/force-migrate', function () {
+    try {
+        \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+        $output = \Illuminate\Support\Facades\Artisan::output();
+        return response("Migrações concluídas com sucesso!<br><pre>" . $output . "</pre>");
+    } catch (\Exception $e) {
+        return response("Erro nas migrações:<br><pre>" . $e->getMessage() . "</pre>");
+    }
+});
