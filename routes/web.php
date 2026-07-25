@@ -120,3 +120,55 @@ Route::get('/force-migrate', function () {
         return response("Erro nas migrações:<br><pre>" . $e->getMessage() . "</pre>");
     }
 });
+
+// Rota para popular o banco com dados de teste
+Route::get('/populate-demo', function () {
+    try {
+        // Criar 3 Barbeiros
+        $barbers = [];
+        for ($i = 1; $i <= 3; $i++) {
+            $barbers[] = \App\Models\Barber::create([
+                'nome' => 'Barbeiro ' . $i,
+                'email' => 'barbeiro' . $i . '@teste.com',
+                'telefone' => '1199999999' . $i,
+                'ativo' => true
+            ]);
+        }
+
+        // Criar 4 Serviços
+        $services = [];
+        $nomesServicos = ['Corte Clássico', 'Barba Terapia', 'Corte + Barba', 'Platinado'];
+        $valores = [40, 35, 70, 120];
+        foreach ($nomesServicos as $index => $nome) {
+            $services[] = \App\Models\Service::create([
+                'nome' => $nome,
+                'duracao' => 30,
+                'valor' => $valores[$index],
+                'ativo' => true
+            ]);
+        }
+
+        // Criar 25 Agendamentos Aleatórios para hoje
+        for ($i = 0; $i < 25; $i++) {
+            $b = $barbers[array_rand($barbers)];
+            $s = $services[array_rand($services)];
+            $h = rand(9, 17);
+            $m = rand(0, 1) == 0 ? '00' : '30';
+            $time = sprintf('%02d:%s:00', $h, $m);
+            
+            \App\Models\Appointment::create([
+                'cliente_nome' => 'Cliente Demo ' . rand(1000, 9999),
+                'cliente_whatsapp' => '119' . rand(10000000, 99999999),
+                'service_id' => $s->id,
+                'barber_id' => $b->id,
+                'data' => date('Y-m-d'),
+                'hora' => $time,
+                'status' => 'agendado'
+            ]);
+        }
+
+        return response("Banco de dados populado com sucesso! Foram criados 3 Barbeiros, 4 Serviços e 25 Agendamentos.");
+    } catch (\Exception $e) {
+        return response("Erro ao popular banco:<br><pre>" . $e->getMessage() . "</pre>");
+    }
+});
