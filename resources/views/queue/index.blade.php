@@ -1,148 +1,138 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>Painel de Atendimento - {{ $settings['company_name'] ?? config('app.name') }}</title> @vite(['resources/css/app.css', 'resources/js/app.js']) <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"> <style>
-    body {
-        background-color: #121212; /* Dark Mode para TV */
-        color: #ffffff;
-        font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-        overflow: hidden; /* Evitar rolagem na TV */
-    }
-    .header-tv {
-        background: #1f1f1f;
-        border-bottom: 4px solid #0d6efd;
-        padding: 1.5rem;
-    }
-    
-    /* Layout Unificado da Lista */
-    .queue-list-container {
-        height: 80vh;
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-        gap: 15px;
-    }
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Atendimento - {{ $settings['company_name'] ?? config('app.name') }}</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        body {
+            background-color: #0f172a; /* Slate 900 for modern dark mode TV */
+            color: #f8fafc;
+            overflow: hidden; 
+        }
+        
+        .pulse-border {
+            box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4);
+            animation: pulse-border 2s infinite;
+        }
+        @keyframes pulse-border {
+            0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
 
-    /* Custom Scrollbar for the list */
-    .custom-scroll::-webkit-scrollbar {
-        width: 6px;
-    }
-    .custom-scroll::-webkit-scrollbar-track {
-        background: rgba(255, 255, 255, 0.05);
-        border-radius: 10px;
-    }
-    .custom-scroll::-webkit-scrollbar-thumb {
-        background: rgba(255, 255, 255, 0.2);
-        border-radius: 10px;
-    }
-    .custom-scroll::-webkit-scrollbar-thumb:hover {
-        background: rgba(255, 255, 255, 0.3);
-    }
+        .blinking {
+            animation: blinker 1.5s linear infinite;
+        }
+        @keyframes blinker {
+            50% { opacity: 0; }
+        }
 
-    /* Card Destaque: Em Atendimento */
-    .card-atendimento {
-        background: linear-gradient(145deg, #1e1e1e, #2a2a2a);
-        border-left: 6px solid #198754;
-        border-radius: 12px;
-        box-shadow: 0 10px 20px rgba(0,0,0,0.5);
-        animation: pulse-border 2s infinite;
-    }
-    @keyframes pulse-border {
-        0% { box-shadow: 0 0 0 0 rgba(25, 135, 84, 0.4); }
-        70% { box-shadow: 0 0 0 10px rgba(25, 135, 84, 0); }
-        100% { box-shadow: 0 0 0 0 rgba(25, 135, 84, 0); }
-    }
-
-    /* Card Padrão: Próximos */
-    .card-proximo {
-        background: #1e1e1e;
-        border-left: 4px solid #6c757d;
-        border-radius: 8px;
-    }
-    
-    .card-proximo:nth-child(1) {
-        border-left-color: #ffc107; /* O primeirão da fila ganha um amarelo */
-    }
-
-    .clock {
-        font-size: 2.5rem;
-        font-weight: bold;
-        color: #0d6efd;
-        text-shadow: 0 0 10px rgba(13, 110, 253, 0.5);
-    }
-    .blinking {
-        animation: blinker 1.5s linear infinite;
-    }
-    @keyframes blinker {
-        50% { opacity: 0; }
-    }
-
-    /* Video Container */
-    .video-container {
-        position: relative;
-        width: 100%;
-        padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
-        height: 0;
-        overflow: hidden;
-        border-radius: 15px;
-        box-shadow: 0 10px 20px rgba(0,0,0,0.5);
-        background-color: #000;
-    }
-    .video-container iframe {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        border: 0;
-    }
-</style>
+        /* Custom Scrollbar */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
 </head>
-<body>
+<body class="h-screen flex flex-col antialiased">
 
-<div class="header-tv d-flex justify-content-between align-items-center shadow-lg">
-    <div class="d-flex align-items-center">
-        @if(isset($settings['company_logo']) && $settings['company_logo'])
-            <img src="{{ asset($settings['company_logo']) }}" alt="Logo" class="rounded-circle me-3" style="width: 70px; height: 70px; object-fit: cover;">
-        @else
-            <i class="fa-solid fa-scissors fa-3x me-3 text-primary"></i>
-        @endif
-        <h1 class="mb-0 fw-bold">{{ $settings['company_name'] ?? 'BarberFlow' }} <span class="fw-light">| Fila de Atendimento</span></h1>
-    </div>
-    <div class="clock" id="relogio">00:00:00</div>
-</div>
-
-<div class="container-fluid mt-4 px-5">
-    <div class="row">
-        <!-- Coluna Esquerda: Vídeo -->
-        <div class="col-md-7 pe-4">
-            @if(isset($settings['youtube_queue_video']) && !empty($settings['youtube_queue_video']))
-                <div class="video-container">
-                    <iframe src="{{ $settings['youtube_queue_video'] }}" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-                </div>
+    <!-- Header -->
+    <header class="bg-slate-900 border-b-4 border-electric-blue p-6 shadow-2xl flex justify-between items-center z-10">
+        <div class="flex items-center space-x-4">
+            @if(isset($settings['company_logo']) && $settings['company_logo'])
+                <img src="{{ asset($settings['company_logo']) }}" alt="Logo" class="rounded-full w-20 h-20 object-cover border-2 border-slate-700 shadow-lg">
             @else
-                <div class="video-container d-flex flex-column justify-content-center align-items-center">
-                    <i class="fa-solid fa-film fa-5x text-secondary mb-3"></i>
-                    <h3 class="text-secondary">Vídeo não configurado</h3>
+                <div class="w-20 h-20 bg-slate-800 rounded-full flex items-center justify-center border-2 border-slate-700 shadow-lg text-electric-blue">
+                    <i class="fa-solid fa-scissors text-4xl"></i>
                 </div>
             @endif
+            <div>
+                <h1 class="text-3xl font-bold text-white tracking-tight">{{ $settings['company_name'] ?? 'TH Barbearia' }}</h1>
+                <p class="text-slate-400 font-light text-lg">Fila de Atendimento</p>
+            </div>
         </div>
+        <div class="text-5xl font-extrabold text-electric-blue drop-shadow-[0_0_15px_rgba(0,87,255,0.5)]" id="relogio">
+            00:00:00
+        </div>
+    </header>
 
-        <!-- Coluna Direita: Lista Unificada -->
-        <div class="col-md-5 border-start border-secondary ps-4">
-            <h3 class="text-white fw-bold mb-4"><i class="fa-solid fa-list-ul me-2 text-primary"></i> Chamadas</h3>
-            <div id="queue-list-container" class="queue-list-container">
-                <div class="text-center text-muted mt-5">
-                    <div class="spinner-border text-primary spinner-border-sm" role="status"></div>
-                    <p class="mt-2">Sincronizando fila...</p>
+    <!-- Main Content -->
+    <main class="flex-1 flex overflow-hidden p-6 gap-6">
+        <!-- Coluna Esquerda: Vídeo -->
+        <div class="w-7/12 flex flex-col">
+            <div class="relative w-full rounded-2xl overflow-hidden bg-black shadow-2xl border border-slate-800 flex-1">
+                @if(isset($settings['youtube_queue_video']) && !empty($settings['youtube_queue_video']))
+                    <iframe src="{{ $settings['youtube_queue_video'] }}" class="absolute top-0 left-0 w-full h-full" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                @else
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-slate-600">
+                        <i class="fa-solid fa-film text-7xl mb-4"></i>
+                        <h3 class="text-2xl font-semibold">Vídeo não configurado</h3>
+                    </div>
+                @endif
+            </div>
+            
+            <!-- Banner Rotativo de Informações -->
+            <div class="mt-6 bg-slate-800/50 rounded-2xl p-4 border border-slate-700/50 shadow-inner flex items-center h-20" x-data="{
+                messages: [
+                    'Aproveite nosso Wi-Fi gratuito: BARBER_GUEST',
+                    'Fidelidade: A cada 10 cortes, ganhe 1 grátis!',
+                    'Já segue nosso Instagram? @thbarbearia'
+                ],
+                currentIdx: 0
+            }" x-init="setInterval(() => { currentIdx = (currentIdx + 1) % messages.length }, 10000)">
+                <i class="fa-solid fa-bullhorn text-electric-blue text-2xl mr-4"></i>
+                <div class="relative w-full h-8 overflow-hidden flex items-center">
+                    <template x-for="(msg, index) in messages" :key="index">
+                        <div x-show="currentIdx === index"
+                             x-transition:enter="transition ease-out duration-500"
+                             x-transition:enter-start="opacity-0 transform translate-y-4"
+                             x-transition:enter-end="opacity-100 transform translate-y-0"
+                             x-transition:leave="transition ease-in duration-300 absolute w-full"
+                             x-transition:leave-start="opacity-100 transform translate-y-0"
+                             x-transition:leave-end="opacity-0 transform -translate-y-4"
+                             class="text-xl font-medium text-slate-300 absolute w-full" x-text="msg">
+                        </div>
+                    </template>
                 </div>
             </div>
         </div>
-    </div>
-</div>
+
+        <!-- Coluna Direita: Fila -->
+        <div class="w-5/12 flex flex-col bg-slate-800/30 rounded-2xl border border-slate-700/50 shadow-inner p-5 overflow-hidden">
+            <h3 class="text-2xl font-bold text-white mb-4 flex items-center">
+                <i class="fa-solid fa-list-ul text-electric-blue mr-3"></i> Chamadas
+            </h3>
+            
+            <div id="queue-list-container" class="flex-1 flex flex-col overflow-hidden">
+                <div class="flex-1 flex items-center justify-center text-slate-500">
+                    <div class="text-center">
+                        <i class="fa-solid fa-circle-notch fa-spin text-4xl mb-3 text-electric-blue"></i>
+                        <p class="text-lg">Sincronizando fila...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script>
 $(document).ready(function() {
+    // Relógio
     setInterval(function() {
         var data = new Date();
         var hora = data.getHours().toString().padStart(2, '0');
@@ -151,6 +141,7 @@ $(document).ready(function() {
         $('#relogio').text(hora + ':' + min + ':' + seg);
     }, 1000);
 
+    // Carregar Fila
     function carregarFila() {
         $.ajax({
             url: '{{ route('queue.data') }}',
@@ -168,67 +159,88 @@ $(document).ready(function() {
         var html = '';
         
         if (emAtendimento.length === 0 && proximos.length === 0) {
-            html = '<div class="alert alert-dark text-center mt-4 border-0 opacity-75"><i class="fa-solid fa-mug-hot fa-2x mb-2"></i><br>A fila está vazia no momento.</div>';
+            html = `
+            <div class="flex-1 flex items-center justify-center text-slate-500 h-full">
+                <div class="text-center opacity-50">
+                    <i class="fa-solid fa-mug-hot text-6xl mb-4"></i>
+                    <p class="text-xl">A fila está vazia no momento.</p>
+                </div>
+            </div>`;
             $('#queue-list-container').html(html);
             return;
         }
 
-        html += '<div style="flex-shrink: 0;">';
+        // Em Atendimento
+        if (emAtendimento.length > 0) {
+            html += '<div class="flex-shrink-0 space-y-4 mb-4">';
+            
+            emAtendimento.forEach(function(item) {
+                html += `
+                <div class="bg-gradient-to-br from-slate-800 to-slate-900 border-l-4 border-green-500 rounded-xl p-5 shadow-lg pulse-border relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-3 opacity-10">
+                        <i class="fa-solid fa-volume-high text-6xl text-green-500"></i>
+                    </div>
+                    
+                    <div class="flex items-center mb-3">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-green-500/20 text-green-400 border border-green-500/30">
+                            <i class="fa-solid fa-circle-play blinking mr-2"></i> Em Atendimento
+                        </span>
+                    </div>
+                    
+                    <h1 class="text-4xl font-extrabold text-white mb-2 leading-tight break-words">${item.cliente_nome}</h1>
+                    <div class="text-electric-blue font-medium text-lg mb-4 flex items-center">
+                        <i class="fa-solid fa-cut mr-2"></i>${item.service.nome}
+                    </div>
+                    
+                    <div class="flex items-center pt-3 border-t border-slate-700">
+                        <div class="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center text-slate-400 mr-3 border border-slate-600">
+                            <i class="fa-solid fa-user-tie"></i>
+                        </div>
+                        <div>
+                            <div class="text-[0.65rem] uppercase tracking-wider text-slate-400 font-bold">Profissional</div>
+                            <div class="text-white font-bold">${item.barber.nome}</div>
+                        </div>
+                    </div>
+                </div>`;
+            });
+            
+            html += '</div>';
+        }
         
-        // Renderiza Em Atendimento
-        emAtendimento.forEach(function(item) {
-            html += `
-            <div class="card-atendimento p-3 mb-3">
-                <div class="d-flex align-items-center mb-2">
-                    <span class="badge bg-success bg-opacity-25 text-success border border-success-subtle px-2 py-1 rounded-pill" style="font-size: 0.8rem;">
-                        <i class="fa-solid fa-circle-play blinking me-1"></i> Em Atendimento
-                    </span>
-                </div>
-                <div class="mb-2">
-                    <h1 class="fw-bold text-white mb-1" style="font-size: 2.2rem; line-height: 1.1; word-wrap: break-word;">${item.cliente_nome}</h1>
-                    <div class="text-info mb-0 fw-light" style="font-size: 1rem;"><i class="fa-solid fa-cut me-2"></i>${item.service.nome}</div>
-                </div>
-                <div class="d-flex align-items-center border-top border-secondary border-opacity-50 pt-2 mt-1">
-                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 35px; height: 35px;">
-                        <i class="fa-solid fa-user-tie fs-6"></i>
+        // Próximos (scroll)
+        if (proximos.length > 0) {
+            html += '<div class="flex-1 overflow-y-auto custom-scroll pr-2 space-y-3 pb-4">';
+            
+            var limite = proximos.slice(0, 10);
+            limite.forEach(function(item, index) {
+                var horaFormatada = item.hora.substring(0, 5);
+                
+                var isNext = (index === 0 && emAtendimento.length === 0);
+                var borderColor = isNext ? 'border-yellow-500' : 'border-slate-600';
+                var timeColor = isNext ? 'text-yellow-400' : 'text-slate-400';
+                var iconNext = isNext ? '<i class="fa-solid fa-angles-right blinking mr-2 text-yellow-500"></i>' : '';
+                
+                html += `
+                <div class="bg-slate-800/80 border-l-4 ${borderColor} rounded-xl p-4 flex justify-between items-center shadow-md">
+                    <div class="flex-1 min-w-0 pr-4">
+                        <h5 class="text-xl font-bold text-white mb-1 truncate flex items-center">${iconNext}${item.cliente_nome}</h5>
+                        <div class="text-sm text-slate-400 truncate flex items-center">
+                            <i class="fa-solid fa-cut w-4 text-center mr-1 text-slate-500"></i> ${item.service.nome}
+                        </div>
+                        <div class="text-xs text-slate-500 truncate flex items-center mt-0.5">
+                            <i class="fa-solid fa-user-tie w-4 text-center mr-1"></i> ${item.barber.nome}
+                        </div>
                     </div>
-                    <div>
-                        <div class="text-white-50 text-uppercase tracking-wider" style="font-size: 0.65rem; letter-spacing: 1px;">Profissional</div>
-                        <div class="text-white fw-bold mb-0" style="font-size: 0.9rem;">${item.barber.nome}</div>
+                    
+                    <div class="pl-4 border-l border-slate-700 flex flex-col items-end justify-center min-w-[80px]">
+                        <div class="text-[0.6rem] uppercase tracking-wider text-slate-500 font-bold mb-1">Horário</div>
+                        <div class="text-2xl font-black ${timeColor}">${horaFormatada}</div>
                     </div>
-                </div>
-            </div>`;
-        });
-        
-        html += '</div>'; // End flex-shrink: 0 container
-        
-        // Inicia container rolável para Próximos
-        html += '<div style="flex: 1; overflow-y: auto; overflow-x: hidden; padding-right: 5px;" class="custom-scroll d-flex flex-column gap-2">';
-
-        // Renderiza os Próximos
-        var limite = proximos.slice(0, 10); // Aumentei o limite para 10, já que agora é rolável
-        limite.forEach(function(item, index) {
-            var horaFormatada = item.hora.substring(0, 5);
-            var isNext = (index === 0 && emAtendimento.length === 0) ? 'text-warning' : 'text-white-50';
-            var iconNext = (index === 0 && emAtendimento.length === 0) ? '<i class="fa-solid fa-angles-right blinking me-1"></i> ' : '';
-
-            html += `
-            <div class="card-proximo p-2 px-3">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div class="pe-2" style="min-width: 0; flex: 1;">
-                        <h5 class="fw-bold text-white mb-1 text-truncate">${iconNext}${item.cliente_nome}</h5>
-                        <div class="text-secondary small mb-1 text-truncate" style="font-size: 0.8rem;"><i class="fa-solid fa-cut me-1"></i> ${item.service.nome}</div>
-                        <div class="text-white-50 small mb-0 text-truncate" style="font-size: 0.75rem;"><i class="fa-solid fa-user-tie me-1"></i> ${item.barber.nome}</div>
-                    </div>
-                    <div class="text-end ps-2 border-start border-secondary border-opacity-25" style="min-width: 80px;">
-                        <div class="text-uppercase text-white-50" style="font-size: 0.6rem; letter-spacing: 1px;">Horário</div>
-                        <div class="fs-4 fw-bold ${isNext}">${horaFormatada}</div>
-                    </div>
-                </div>
-            </div>`;
-        });
-
-        html += '</div>'; // End scroll container
+                </div>`;
+            });
+            
+            html += '</div>';
+        }
 
         $('#queue-list-container').html(html);
     }

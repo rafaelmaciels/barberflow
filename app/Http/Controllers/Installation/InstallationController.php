@@ -17,7 +17,24 @@ class InstallationController extends Controller
 {
     public function index()
     {
-        return view('installation.welcome');
+        $requirements = [
+            'php' => version_compare(PHP_VERSION, '8.2.0', '>='),
+            'bcmath' => extension_loaded('bcmath'),
+            'ctype' => extension_loaded('ctype'),
+            'fileinfo' => extension_loaded('fileinfo'),
+            'json' => extension_loaded('json'),
+            'mbstring' => extension_loaded('mbstring'),
+            'openssl' => extension_loaded('openssl'),
+            'pdo_mysql' => extension_loaded('pdo_mysql'),
+            'tokenizer' => extension_loaded('tokenizer'),
+            'xml' => extension_loaded('xml'),
+            'storage_writable' => is_writable(storage_path()),
+            'bootstrap_cache_writable' => is_writable(base_path('bootstrap/cache')),
+        ];
+
+        $allPass = !in_array(false, $requirements, true);
+
+        return view('installation.welcome', compact('requirements', 'allPass'));
     }
 
     public function database()
@@ -188,5 +205,24 @@ class InstallationController extends Controller
         }
 
         file_put_contents($envPath, $envContent);
+    }
+
+    public function update()
+    {
+        try {
+            // Limpa o cache
+            Artisan::call('cache:clear');
+            Artisan::call('config:clear');
+            Artisan::call('view:clear');
+
+            // Roda as migrações de forma aditiva
+            Artisan::call('migrate', ['--force' => true]);
+            
+            $output = Artisan::output();
+
+            return response("<h1>Atualização concluída com sucesso!</h1><br><pre>" . $output . "</pre><br><a href='" . url('/') . "'>Voltar</a>");
+        } catch (Exception $e) {
+            return response("<h1>Erro ao atualizar</h1><br><pre>" . $e->getMessage() . "</pre><br><a href='" . url('/') . "'>Voltar</a>");
+        }
     }
 }

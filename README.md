@@ -552,13 +552,13 @@ Exemplo:
 
 ## Versão 1.0
 
-- Dashboard
-- Agenda
-- Serviços
-- Barbeiros
-- Financeiro
-- Relatórios
-- Página Pública
+- [x] Dashboard
+- [x] Agenda
+- [x] Serviços
+- [x] Barbeiros
+- [x] Financeiro
+- [x] Relatórios
+- [x] Página Pública
 
 ### Versão 1.1
 
@@ -573,11 +573,12 @@ Exemplo:
 
 ### Versão 2.0
 
-- SaaS
-- Assinaturas
-- Pagamentos
-- API REST
-- Aplicativo Mobile
+- [x] SaaS (Multi-tenant isolation)
+- [x] Web Installer (Setup DB, SMTP, Admin)
+- [ ] Assinaturas
+- [ ] Pagamentos
+- [ ] API REST
+- [ ] Aplicativo Mobile
 
 ---
 

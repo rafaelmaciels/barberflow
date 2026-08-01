@@ -1,130 +1,341 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Agendar Horário - {{ $settings['company_name'] ?? config('app.name', 'BarberFlow') }}</title> 
+    <title>Agendar Horário - {{ $settings['company_name'] ?? config('app.name', 'TH Barbearia') }}</title> 
     @vite(['resources/css/app.css', 'resources/js/app.js']) 
-    <!-- FontAwesome para ícones públicos --> 
+    <!-- FontAwesome --> 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"> 
-    <script> (function() { var theme = localStorage.getItem('barberflow-theme') || 'light'; document.documentElement.setAttribute('data-bs-theme', theme); })(); </script>
-    <style> 
-    body { font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background-color: var(--bs-body-bg); color: var(--bs-body-color); } 
-    .hero-section { background: linear-gradient(135deg, #212529 0%, #343a40 100%); color: white; padding: 3rem 0; border-bottom: 5px solid #0d6efd; } 
-    .booking-card { margin-top: -40px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border: none; } 
-    .service-option, .barber-option { cursor: pointer; } 
-    </style>
-</head>
-<body> <header class="hero-section text-center"> <div class="container"> @if(isset($settings['company_logo']) && $settings['company_logo']) <img src="{{ asset($settings['company_logo']) }}" alt="Logo" class="img-fluid rounded-circle shadow mb-3" style="width: 100px; height: 100px; object-fit: cover;"> @else <i class="fa-solid fa-scissors fa-4x mb-3 text-primary"></i> @endif <h1 class="fw-bold">{{ $settings['company_name'] ?? 'Barbearia Premium' }}</h1> <p class="lead opacity-75">Agende seu horário de forma rápida e prática</p> </div> </header> <main class="container mb-5"> <div class="row justify-content-center"> <!-- Coluna de Agendamento --> <div class="col-lg-7 mb-4 mb-lg-0"> <div class="card booking-card p-4 p-md-5 h-100"> @if(session('success')) <div class="alert alert-success alert-dismissible fade show rounded-4 p-4 text-center" role="alert"> <i class="fa-solid fa-circle-check fa-3x mb-3"></i> <h4 class="alert-heading fw-bold">Tudo Certo!</h4> <p class="mb-0">{{ session('success') }}</p> <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button> </div> @endif @if ($errors->any()) <div class="alert alert-danger rounded-4"> <ul class="mb-0"> @foreach ($errors->all() as $error) <li>{{ $error }}</li> @endforeach </ul> </div> @endif <form action="{{ route('public.booking.store') }}" method="POST"> @csrf <h5 class="fw-bold text-primary mb-3"><i class="fa-solid fa-user me-2"></i>Seus Dados</h5> <div class="row mb-4"> <div class="col-md-6 mb-3 mb-md-0"> <label class="form-label fw-semibold">Como podemos te chamar? <span class="text-danger">*</span></label> <input type="text" name="cliente_nome" class="form-control form-control-lg" placeholder="Seu Nome Completo" value="{{ old('cliente_nome') }}" required> </div> <div class="col-md-6"> <label class="form-label fw-semibold">Seu melhor WhatsApp <span class="text-danger">*</span></label> <input type="tel" name="cliente_whatsapp" class="form-control form-control-lg" placeholder="(DD) 90000-0000" value="{{ old('cliente_whatsapp') }}" required> </div> </div> <h5 class="fw-bold text-primary mb-3 mt-5"><i class="fa-solid fa-cut me-2"></i>Preferências</h5> <div class="row mb-4"> <div class="col-md-6 mb-3 mb-md-0"> <label class="form-label fw-semibold">Escolha o Serviço <span class="text-danger">*</span></label> <select name="service_id" class="form-select form-select-lg" required> <option value="" disabled selected>Selecione...</option> @foreach($services as $service) <option value="{{ $service->id }}" {{ old('service_id') == $service->id ? 'selected' : '' }}> {{ $service->nome }} - R$ {{ number_format($service->valor, 2, ',', '.') }} </option> @endforeach </select> </div> <div class="col-md-6"> <label class="form-label fw-semibold">Profissional <span class="text-danger">*</span></label> <select name="barber_id" id="barber_select" class="form-select form-select-lg" required> <option value="" disabled selected>Quem vai te atender?</option> @foreach($barbers as $barber) <option value="{{ $barber->id }}" {{ old('barber_id') == $barber->id ? 'selected' : '' }}> {{ $barber->nome }} </option> @endforeach </select> </div> </div> <h5 class="fw-bold text-primary mb-3 mt-5"><i class="fa-regular fa-clock me-2"></i>Quando?</h5> <div class="row mb-5"> <div class="col-md-6 mb-3 mb-md-0"> <label class="form-label fw-semibold">Data <span class="text-danger">*</span></label> <input type="date" name="data" id="data_input" class="form-control form-control-lg" value="{{ old('data', date('Y-m-d')) }}" required> </div> <div class="col-md-6"> <label class="form-label fw-semibold">Horário <span class="text-danger">*</span></label> <select name="hora" id="hora_select" class="form-select form-select-lg" required> <option value="" disabled selected>Preencha data e profissional...</option> </select> </div> </div> @php $num1 = rand(1, 10); $num2 = rand(1, 10); $sum = $num1 + $num2; @endphp <h5 class="fw-bold text-primary mb-3 mt-5"><i class="fa-solid fa-shield-halved me-2"></i>Verificação Anti-Bot</h5> <div class="row mb-4"> <div class="col-md-12"> <label class="form-label fw-semibold">Quanto é {{ $num1 }} + {{ $num2 }}? <span class="text-danger">*</span></label> <input type="number" id="captcha_input" class="form-control form-control-lg" placeholder="Sua resposta" required> <input type="hidden" id="captcha_answer" value="{{ $sum }}"> </div> </div> <div class="d-grid mt-4"> <button type="submit" id="submit_btn" class="btn btn-primary btn-lg fw-bold rounded-pill p-3 shadow-sm" disabled> <i class="fa-solid fa-calendar-check me-2"></i> Finalizar Agendamento </button> </div> </form> </div> </div> <!-- COLUNA DA DIREITA: FILA AO VIVO --> <div class="col-lg-5 order-2 order-lg-2 mt-5 mt-lg-0 mb-4 mb-lg-0"> <div class="card shadow-sm border-0 rounded-4 sticky-top" style="top: 20px; z-index: 1;"> <div class="card-header bg-dark text-white rounded-top-4 py-3 d-flex justify-content-between align-items-center"> <h5 class="mb-0 fw-bold"><i class="fa-solid fa-list-ul fa-fw me-2 text-warning"></i> Fila de Atendimento</h5> <span class="badge bg-success rounded-pill px-3">{{ $proximosAtendimentos->count() }} aguardando</span> </div> @if($proximosAtendimentos->isEmpty()) <div class="text-center text-muted py-5"> <i class="fa-solid fa-mug-hot fa-3x mb-3 opacity-25"></i> <h5>Ninguém na fila ainda</h5> <p class="small">Seja o primeiro a agendar para hoje!</p> </div> @else <div class="queue-list" style="max-height: 500px; overflow-y: auto; padding: 15px;"> @foreach($proximosAtendimentos as $index => $apt) <div class="card shadow border-0 mb-3 rounded-4 overflow-hidden"> <div class="card-body p-3 d-flex align-items-center"> <div class="bg-primary text-white d-flex justify-content-center align-items-center px-3 py-2 rounded-3 me-3 shadow-sm" style="font-weight: bold; font-size: 1.1rem;"> {{ \Carbon\Carbon::parse($apt->hora)->format('H:i') }} </div> <div class="flex-grow-1"> <h6 class="fw-bold mb-1 text-dark" style="font-size: 1.1rem;">{{ explode(' ', $apt->cliente_nome)[0] }} <span class="fw-normal text-muted">...</span></h6> <div class="text-secondary small fw-semibold"><i class="fa-solid fa-star fa-fw me-1 text-warning"></i>{{ $apt->service->nome ?? 'Serviço' }}</div> </div> </div> </div> @endforeach </div> <div class="text-center mt-2 mb-4"> <p class="text-muted small mb-0"><i class="fa-solid fa-circle-info me-1"></i> Apenas o primeiro nome é exibido por privacidade.</p> </div> @endif </div> </div> </div> </main> <footer class="text-center py-4 text-muted small"> <p class="mb-0"> @if(isset($settings['company_address'])) {{ $settings['company_address'] }} <br> @endif BarberFlow &copy; {{ date('Y') }} - Desenvolvido por <a href="https://rafaelmaciel.net">Rafael Maciel</a> </p> <div class="mt-2"> <a href="{{ route('login') }}" class="text-decoration-none text-muted">Acesso Restrito</a> </div> </footer> <!-- SweetAlert via CDN para alerts caso o layout não tenha puxado --> <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script> <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const captchaInput = document.getElementById('captcha_input');
-    const captchaAnswer = document.getElementById('captcha_answer').value;
-    const submitBtn = document.getElementById('submit_btn');
-
-    captchaInput.addEventListener('input', function() {
-        if (parseInt(this.value) === parseInt(captchaAnswer) && document.getElementById('hora_select').value !=="") {
-            submitBtn.disabled = false;
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script>
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark')
         } else {
-            submitBtn.disabled = true;
+            document.documentElement.classList.remove('dark')
         }
-    });
-
-    const barberSelect = document.getElementById('barber_select');
-    const dataInput = document.getElementById('data_input');
-    const horaSelect = document.getElementById('hora_select');
-
-    function fetchAvailableTimes() {
-        const barberId = barberSelect.value;
-        const date = dataInput.value;
-
-        if (!barberId || !date) {
-            horaSelect.innerHTML = '<option value="" disabled selected>Preencha data e profissional...</option>';
-            return;
+    </script>
+</head>
+<body class="bg-gray-50 dark:bg-dark-bg text-gray-900 dark:text-gray-100 font-sans antialiased transition-colors duration-300 min-h-screen flex flex-col" x-data="{
+    step: 1,
+    cliente_nome: '{{ old('cliente_nome') }}',
+    cliente_whatsapp: '{{ old('cliente_whatsapp') }}',
+    service_id: '{{ old('service_id') }}',
+    barber_id: '{{ $isSingleProfessional ? $singleBarber->id : old('barber_id') }}',
+    data: '{{ old('data', date('Y-m-d')) }}',
+    hora: '{{ old('hora') }}',
+    isSingleProfessional: {{ $isSingleProfessional ? 'true' : 'false' }},
+    nextStep() {
+        if(this.step === 1 && (!this.cliente_nome || !this.cliente_whatsapp)) return;
+        if(this.step === 2 && !this.service_id) return;
+        if(this.step === 3 && !this.barber_id && !this.isSingleProfessional) return;
+        this.step++;
+    },
+    prevStep() {
+        this.step--;
+    },
+    toggleTheme() {
+        if(document.documentElement.classList.contains('dark')) {
+            document.documentElement.classList.remove('dark');
+            localStorage.theme = 'light';
+        } else {
+            document.documentElement.classList.add('dark');
+            localStorage.theme = 'dark';
         }
-
-        horaSelect.innerHTML = '<option value="" disabled selected>Buscando...</option>';
-
-        fetch(`/api/available-times?barber_id=${barberId}&date=${date}`)
-            .then(response => response.json())
-            .then(times => {
-                horaSelect.innerHTML = '<option value="" disabled selected>Selecione um horário</option>';
-                if (times.length === 0) {
-                    horaSelect.innerHTML = '<option value="" disabled selected>Nenhum horário disponível</option>';
-                } else {
-                    times.forEach(time => {
-                        const option = document.createElement('option');
-                        option.value = time;
-                        option.textContent = time;
-                        horaSelect.appendChild(option);
-                    });
-                }
-                
-                horaSelect.addEventListener('change', function() {
-                    if (parseInt(captchaInput.value) === parseInt(captchaAnswer)) {
-                        submitBtn.disabled = false;
-                    }
-                });
-            })
-            .catch(error => {
-                console.error('Erro ao buscar horários:', error);
-                horaSelect.innerHTML = '<option value="" disabled selected>Erro ao carregar horários</option>';
+    },
+    async fetchHorarios() {
+        if (!this.data || !this.barber_id) return;
+        try {
+            let res = await fetch(`{{ route('api.available-times') }}?date=${this.data}&barber_id=${this.barber_id}`);
+            let times = await res.json();
+            
+            let select = document.getElementById('hora_select');
+            select.innerHTML = '<option value=\"\" disabled selected>Escolha um horário</option>';
+            times.forEach(t => {
+                let opt = document.createElement('option');
+                opt.value = t;
+                opt.textContent = t;
+                select.appendChild(opt);
             });
+        } catch(e) {
+            console.error(e);
+        }
     }
+}" x-init="$watch('data', () => fetchHorarios()); $watch('barber_id', () => fetchHorarios()); if(isSingleProfessional) { fetchHorarios(); }">
 
-    barberSelect.addEventListener('change', fetchAvailableTimes);
-    dataInput.addEventListener('change', fetchAvailableTimes);
+    <!-- Header / Hero -->
+    <header class="bg-electric-blue text-white py-12 relative overflow-hidden shadow-lg border-b-4 border-blue-900">
+        <!-- Abstract shape -->
+        <div class="absolute top-0 right-0 -mt-20 -mr-20 w-80 h-80 bg-white opacity-10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 -mb-20 -ml-20 w-80 h-80 bg-black opacity-20 rounded-full blur-3xl pointer-events-none"></div>
+        
+        <div class="container mx-auto px-4 text-center relative z-10 flex flex-col items-center">
+            <button @click="toggleTheme()" class="absolute top-0 right-4 p-2 bg-glass rounded-full hover-lift">
+                <i class="fa-solid fa-moon dark:hidden"></i>
+                <i class="fa-solid fa-sun hidden dark:block text-yellow-300"></i>
+            </button>
 
-    if (barberSelect.value && dataInput.value) {
-        fetchAvailableTimes();
-    }
+            @if(isset($settings['company_logo']) && $settings['company_logo'])
+                <img src="{{ asset($settings['company_logo']) }}" alt="Logo" class="w-24 h-24 object-cover rounded-full shadow-lg border-4 border-white dark:border-gray-800 mb-4">
+            @else
+                <div class="w-24 h-24 bg-white dark:bg-dark-card rounded-full flex items-center justify-center text-electric-blue text-4xl mb-4 shadow-lg hover-lift">
+                    <i class="fa-solid fa-scissors"></i>
+                </div>
+            @endif
+            
+            <h1 class="text-3xl font-extrabold tracking-tight">{{ $settings['company_name'] ?? 'TH Barbearia' }}</h1>
+            <p class="text-blue-100 mt-2 font-light">A melhor experiência para o seu estilo.</p>
+        </div>
+    </header>
 
-    function updateLiveQueue() {
-        fetch('/api/queue-live')
-            .then(response => response.json())
-            .then(data => {
-                const queueContainer = document.querySelector('.queue-list');
-                const badgeCount = document.querySelector('.badge.bg-success');
-                if (!queueContainer) return; 
+    <main class="container mx-auto px-4 flex-grow -mt-8 relative z-20 pb-20 md:pb-8">
+        
+        @if(session('success'))
+        <div class="bg-green-500 text-white p-4 rounded-xl shadow-lg mb-6 flex items-center justify-between animate-bounce">
+            <div class="flex items-center">
+                <i class="fa-solid fa-circle-check text-2xl mr-3"></i>
+                <div>
+                    <h4 class="font-bold text-lg">Sucesso!</h4>
+                    <p class="text-sm">{{ session('success') }}</p>
+                </div>
+            </div>
+            <button onclick="this.parentElement.style.display='none'" class="text-white hover:text-green-200">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        @endif
 
-                badgeCount.textContent = data.length + ' aguardando';
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Coluna Principal (Agendamento) -->
+            <div class="lg:col-span-8">
+                <div class="bg-white dark:bg-dark-card rounded-2xl shadow-xl overflow-hidden border border-gray-100 dark:border-gray-800">
+                    <!-- Progress Bar -->
+                    <div class="flex border-b border-gray-200 dark:border-gray-700">
+                        <div class="flex-1 py-3 text-center text-xs font-bold uppercase tracking-wider transition-colors duration-300" :class="step >= 1 ? 'bg-electric-blue text-white' : 'text-gray-400 dark:text-gray-500'">1. Dados</div>
+                        <div class="flex-1 py-3 text-center text-xs font-bold uppercase tracking-wider transition-colors duration-300" :class="step >= 2 ? 'bg-electric-blue text-white' : 'text-gray-400 dark:text-gray-500'">2. Serviço</div>
+                        <div x-show="!isSingleProfessional" class="flex-1 py-3 text-center text-xs font-bold uppercase tracking-wider transition-colors duration-300" :class="step >= 3 ? 'bg-electric-blue text-white' : 'text-gray-400 dark:text-gray-500'">3. Profissional</div>
+                        <div class="flex-1 py-3 text-center text-xs font-bold uppercase tracking-wider transition-colors duration-300" :class="step >= 4 ? 'bg-electric-blue text-white' : 'text-gray-400 dark:text-gray-500'">Final</div>
+                    </div>
 
-                if (data.length === 0) {
-                    queueContainer.parentElement.innerHTML = `
-                        <div class="card-header bg-dark text-white rounded-top-4 py-3 d-flex justify-content-between align-items-center">
-                            <h5 class="mb-0 fw-bold"><i class="fa-solid fa-list-ul fa-fw me-2 text-warning"></i> Fila de Atendimento</h5>
-                            <span class="badge bg-success rounded-pill px-3">0 aguardando</span>
-                        </div>
-                        <div class="text-center text-muted py-5">
-                            <i class="fa-solid fa-mug-hot fa-3x mb-3 opacity-25"></i>
-                            <h5>Ninguém na fila ainda</h5>
-                            <p class="small">Seja o primeiro a agendar para hoje!</p>
-                        </div>
-                    `;
-                } else {
-                    let html = '';
-                    data.forEach((apt, index) => {
-                        html += `
-                        <div class="card shadow border-0 mb-3 rounded-4 overflow-hidden">
-                            <div class="card-body p-3 d-flex align-items-center">
-                                <div class="bg-primary text-white d-flex justify-content-center align-items-center px-3 py-2 rounded-3 me-3 shadow-sm" style="font-weight: bold; font-size: 1.1rem;">
-                                    ${apt.hora}
+                    <form action="{{ route('public.booking.store') }}" method="POST" class="p-6 md:p-8" id="bookingForm">
+                        @csrf
+                        
+                        <!-- Passo 1: Dados do Cliente -->
+                        <div x-show="step === 1" x-transition.opacity>
+                            <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-6 flex items-center">
+                                <span class="bg-electric-blue text-white w-8 h-8 rounded-full flex items-center justify-center text-sm mr-3 shadow-lg">1</span>
+                                Como podemos te chamar?
+                            </h2>
+                            
+                            <div class="space-y-5">
+                                <div>
+                                    <label class="block text-sm font-semibold mb-2 text-gray-700 dark:text-gray-300">Seu Nome Completo <span class="text-red-500">*</span></label>
+                                    <input type="text" name="cliente_nome" x-model="cliente_nome" class="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 focus:ring-2 focus:ring-electric-blue focus:border-transparent transition-all" placeholder="Ex: João da Silva">
                                 </div>
-                                <div class="flex-grow-1">
-                                    <h6 class="fw-bold mb-1 text-dark" style="font-size: 1.1rem;">${apt.cliente_nome} <span class="fw-normal text-muted">...</span></h6>
-                                    <div class="text-secondary small fw-semibold"><i class="fa-solid fa-star fa-fw me-1 text-warning"></i>${apt.service_nome}</div>
+                                <div>
+                                    <label class="block text-sm font-semibold mb-2 text-gray-700 dark:text-gray-300">Seu melhor WhatsApp <span class="text-red-500">*</span></label>
+                                    <input type="tel" name="cliente_whatsapp" x-model="cliente_whatsapp" class="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 focus:ring-2 focus:ring-electric-blue focus:border-transparent transition-all" placeholder="(DD) 90000-0000">
                                 </div>
                             </div>
-                        </div>`;
-                    });
-                    queueContainer.innerHTML = html;
-                }
-            })
-            .catch(error => console.error('Erro ao atualizar fila ao vivo:', error));
-    }
+                            
+                            <div class="mt-8 flex justify-end">
+                                <button type="button" @click="nextStep()" :disabled="!cliente_nome || !cliente_whatsapp" class="bg-electric-blue hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-xl shadow-lg transition-all transform hover:-translate-y-1 disabled:opacity-50 disabled:cursor-not-allowed">
+                                    Próximo <i class="fa-solid fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
 
-    setInterval(updateLiveQueue, 10000);
-});
-</script>
+                        <!-- Passo 2: Escolha de Serviço -->
+                        <div x-show="step === 2" x-transition.opacity style="display: none;">
+                            <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-6 flex items-center">
+                                <span class="bg-electric-blue text-white w-8 h-8 rounded-full flex items-center justify-center text-sm mr-3 shadow-lg">2</span>
+                                O que vamos fazer hoje?
+                            </h2>
+                            
+                            <input type="hidden" name="service_id" :value="service_id">
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                @foreach($services as $service)
+                                <div @click="service_id = '{{ $service->id }}'" 
+                                     class="cursor-pointer border-2 rounded-xl p-4 transition-all duration-200 hover-lift flex flex-col"
+                                     :class="service_id == '{{ $service->id }}' ? 'border-electric-blue bg-blue-50 dark:bg-blue-900/20' : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-dark-bg'">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <h3 class="font-bold text-lg dark:text-white">{{ $service->nome }}</h3>
+                                        <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center"
+                                             :class="service_id == '{{ $service->id }}' ? 'border-electric-blue bg-electric-blue text-white' : 'border-gray-300'">
+                                            <i class="fa-solid fa-check text-xs" x-show="service_id == '{{ $service->id }}'"></i>
+                                        </div>
+                                    </div>
+                                    <p class="text-electric-blue font-extrabold text-xl mt-auto">R$ {{ number_format($service->valor, 2, ',', '.') }}</p>
+                                    <p class="text-sm text-gray-500 mt-1"><i class="fa-regular fa-clock"></i> {{ $service->duracao }} min</p>
+                                </div>
+                                @endforeach
+                            </div>
+
+                            <div class="mt-8 flex justify-between">
+                                <button type="button" @click="prevStep()" class="text-gray-500 hover:text-gray-800 dark:hover:text-white font-bold py-3 px-6">
+                                    <i class="fa-solid fa-arrow-left mr-2"></i> Voltar
+                                </button>
+                                <button type="button" @click="nextStep()" :disabled="!service_id" class="bg-electric-blue hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-xl shadow-lg transition-all transform hover:-translate-y-1 disabled:opacity-50 disabled:cursor-not-allowed">
+                                    Próximo <i class="fa-solid fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Passo 3: Profissional -->
+                        <div x-show="step === 3 && !isSingleProfessional" x-transition.opacity style="display: none;">
+                            <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-6 flex items-center">
+                                <span class="bg-electric-blue text-white w-8 h-8 rounded-full flex items-center justify-center text-sm mr-3 shadow-lg">3</span>
+                                Quem vai te atender?
+                            </h2>
+                            
+                            <input type="hidden" name="barber_id" :value="barber_id">
+                            
+                            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                                @foreach($barbers as $barber)
+                                <div @click="barber_id = '{{ $barber->id }}'" 
+                                     class="cursor-pointer border-2 rounded-xl p-4 text-center transition-all duration-200 hover-lift"
+                                     :class="barber_id == '{{ $barber->id }}' ? 'border-electric-blue bg-blue-50 dark:bg-blue-900/20' : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-dark-bg'">
+                                    @if($barber->foto)
+                                        <img src="{{ asset($barber->foto) }}" class="w-16 h-16 rounded-full mx-auto object-cover mb-3 border-2 border-white shadow">
+                                    @else
+                                        <div class="w-16 h-16 rounded-full mx-auto bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-2xl text-gray-500 mb-3 border-2 border-white shadow">
+                                            <i class="fa-solid fa-user-tie"></i>
+                                        </div>
+                                    @endif
+                                    <h3 class="font-bold text-gray-800 dark:text-white">{{ $barber->nome }}</h3>
+                                    
+                                    <div class="mt-2 text-electric-blue" x-show="barber_id == '{{ $barber->id }}'">
+                                        <i class="fa-solid fa-circle-check"></i> Selecionado
+                                    </div>
+                                </div>
+                                @endforeach
+                            </div>
+
+                            <div class="mt-8 flex justify-between">
+                                <button type="button" @click="prevStep()" class="text-gray-500 hover:text-gray-800 dark:hover:text-white font-bold py-3 px-6">
+                                    <i class="fa-solid fa-arrow-left mr-2"></i> Voltar
+                                </button>
+                                <button type="button" @click="nextStep()" :disabled="!barber_id" class="bg-electric-blue hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-xl shadow-lg transition-all transform hover:-translate-y-1 disabled:opacity-50 disabled:cursor-not-allowed">
+                                    Próximo <i class="fa-solid fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Passo Final: Data e Hora -->
+                        <div x-show="step === 4 || (step === 3 && isSingleProfessional)" x-transition.opacity style="display: none;">
+                            <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-6 flex items-center">
+                                <span class="bg-electric-blue text-white w-8 h-8 rounded-full flex items-center justify-center text-sm mr-3 shadow-lg"><i class="fa-regular fa-calendar-check"></i></span>
+                                Escolha Data e Horário
+                            </h2>
+
+                            @if($isSingleProfessional && $singleBarber)
+                                <div class="mb-6 p-4 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 flex items-center">
+                                    <div class="w-12 h-12 rounded-full bg-electric-blue text-white flex items-center justify-center mr-4">
+                                        <i class="fa-solid fa-user-tie"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm text-gray-500">Profissional selecionado</p>
+                                        <p class="font-bold text-lg dark:text-white">{{ $singleBarber->nome }}</p>
+                                    </div>
+                                    <input type="hidden" name="barber_id" :value="barber_id">
+                                </div>
+                            @endif
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                                <div>
+                                    <label class="block text-sm font-semibold mb-2 text-gray-700 dark:text-gray-300">Data <span class="text-red-500">*</span></label>
+                                    <input type="date" name="data" x-model="data" min="{{ date('Y-m-d') }}" class="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 focus:ring-2 focus:ring-electric-blue focus:border-transparent transition-all">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold mb-2 text-gray-700 dark:text-gray-300">Horário Disponível <span class="text-red-500">*</span></label>
+                                    <select name="hora" id="hora_select" x-model="hora" class="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 focus:ring-2 focus:ring-electric-blue focus:border-transparent transition-all" required>
+                                        <option value="" disabled selected>Escolha uma data primeiro</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <!-- Simple bot check or just submit -->
+                            <div class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-100 dark:border-blue-800 mb-6 flex items-start">
+                                <i class="fa-solid fa-circle-info text-electric-blue mt-1 mr-3"></i>
+                                <p class="text-sm text-gray-700 dark:text-gray-300">Ao confirmar, o horário será reservado exclusivamente para você. Chegue com 5 minutos de antecedência.</p>
+                            </div>
+
+                            <div class="flex justify-between items-center">
+                                <button type="button" @click="prevStep()" class="text-gray-500 hover:text-gray-800 dark:hover:text-white font-bold py-3 px-6">
+                                    <i class="fa-solid fa-arrow-left mr-2"></i> Voltar
+                                </button>
+                                
+                                <button type="submit" :disabled="!data || !hora" class="bg-electric-blue hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-xl shadow-lg transition-all transform hover:-translate-y-1 disabled:opacity-50 disabled:cursor-not-allowed text-lg w-full md:w-auto">
+                                    Confirmar Agendamento <i class="fa-solid fa-check ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+            <!-- Coluna Sidebar (Fila Ao Vivo e Resumo) -->
+            <div class="lg:col-span-4 hidden md:block">
+                <!-- TV / Queue Panel -->
+                <div class="bg-dark-bg rounded-2xl shadow-xl overflow-hidden border border-gray-800 sticky top-4">
+                    <div class="bg-gray-900 p-4 border-b border-gray-800 flex justify-between items-center">
+                        <h3 class="text-white font-bold"><i class="fa-solid fa-tv text-electric-blue mr-2"></i> Fila Ao Vivo</h3>
+                        <span class="bg-green-500/20 text-green-400 text-xs font-bold px-2 py-1 rounded-full border border-green-500/30">
+                            {{ $proximosAtendimentos->count() }} aguardando
+                        </span>
+                    </div>
+                    
+                    <div class="p-4 max-h-[400px] overflow-y-auto">
+                        @if($proximosAtendimentos->isEmpty())
+                            <div class="text-center py-8 text-gray-500">
+                                <i class="fa-solid fa-mug-hot text-4xl mb-3 opacity-30"></i>
+                                <p>Ninguém na fila ainda.</p>
+                                <p class="text-sm">Seja o primeiro a agendar!</p>
+                            </div>
+                        @else
+                            <div class="space-y-3">
+                                @foreach($proximosAtendimentos as $apt)
+                                <div class="bg-gray-800 rounded-xl p-3 flex items-center border border-gray-700">
+                                    <div class="bg-electric-blue text-white font-bold px-3 py-1.5 rounded-lg mr-3 shadow-inner">
+                                        {{ \Carbon\Carbon::parse($apt->hora)->format('H:i') }}
+                                    </div>
+                                    <div>
+                                        <h4 class="text-gray-200 font-bold leading-tight">{{ explode(' ', $apt->cliente_nome)[0] }} <span class="text-gray-500 font-normal">...</span></h4>
+                                        <p class="text-xs text-electric-blue mt-0.5"><i class="fa-solid fa-star mr-1"></i> {{ $apt->service->nome ?? 'Serviço' }}</p>
+                                    </div>
+                                </div>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Mobile Bottom Navigation for SaaS Feel -->
+    <nav class="md:hidden fixed bottom-0 w-full bg-white dark:bg-dark-card border-t border-gray-200 dark:border-gray-800 z-50 pb-safe">
+        <div class="flex justify-around items-center h-16 px-4">
+            <a href="#" class="flex flex-col items-center text-electric-blue">
+                <i class="fa-solid fa-calendar-plus text-xl mb-1"></i>
+                <span class="text-[10px] font-bold">Agendar</span>
+            </a>
+            <a href="{{ route('queue.index') }}" class="flex flex-col items-center text-gray-500 dark:text-gray-400 hover:text-electric-blue transition-colors">
+                <i class="fa-solid fa-tv text-xl mb-1"></i>
+                <span class="text-[10px] font-bold">Painel TV</span>
+            </a>
+            <a href="{{ route('login') }}" class="flex flex-col items-center text-gray-500 dark:text-gray-400 hover:text-electric-blue transition-colors">
+                <i class="fa-solid fa-user-shield text-xl mb-1"></i>
+                <span class="text-[10px] font-bold">Restrito</span>
+            </a>
+        </div>
+    </nav>
+    
+    <!-- Padding extra for mobile nav -->
+    <div class="h-16 md:hidden"></div>
+
 </body>
 </html>
-

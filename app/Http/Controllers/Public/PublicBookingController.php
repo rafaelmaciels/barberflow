@@ -43,12 +43,24 @@ class PublicBookingController extends Controller
             ->where('hora', '>=', $currentTime)
             ->orderBy('hora', 'asc')
             ->get();
+            
+        $activeBarbersCount = $barbers->count();
+        $isSingleProfessional = $activeBarbersCount === 1;
+        $singleBarber = $isSingleProfessional ? $barbers->first() : null;
         
-        return view('welcome', compact('barbers', 'services', 'settings', 'proximosAtendimentos'));
+        return view('welcome', compact('barbers', 'services', 'settings', 'proximosAtendimentos', 'isSingleProfessional', 'singleBarber'));
     }
 
     public function store(Request $request)
     {
+        $activeBarbersCount = \App\Models\Barber::where('ativo', true)->count();
+        $isSingleProfessional = $activeBarbersCount === 1;
+
+        if ($isSingleProfessional) {
+            $singleBarber = \App\Models\Barber::where('ativo', true)->first();
+            $request->merge(['barber_id' => $singleBarber->id]);
+        }
+
         $request->validate([
             'cliente_nome' => 'required|string|max:255',
             'cliente_whatsapp' => 'required|string|max:20',

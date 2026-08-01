@@ -20,6 +20,9 @@ Route::prefix('install')->name('installation.')->group(function () {
     Route::get('/admin', [InstallationController::class, 'admin'])->name('admin');
     Route::post('/admin', [InstallationController::class, 'setupAdmin'])->name('setupAdmin');
     Route::get('/complete', [InstallationController::class, 'complete'])->name('complete');
+    
+    // Rota de atualização (Web Updater)
+    Route::get('/update', [InstallationController::class, 'update'])->name('update');
 });
 
 // Rota Pública (Módulo 5: Agendamento Público)

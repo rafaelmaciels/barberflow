@@ -142,21 +142,45 @@ class AppointmentController extends Controller
         if ($oldStatus !== 'concluido' && $request->status === 'concluido') {
             $desc = "Atendimento: {$appointment->service->nome} - {$appointment->cliente_nome}";
             
-            // Verifica se já existe uma transação idêntica (mesma descrição, valor e data) para evitar duplicatas em cliques rápidos ou toggles
+            // Verifica se já existe uma transação idêntica pelo appointment_id (nova forma segura)
             $exists = $this->financialService->getAllTransactions()
-                ->where('descricao', $desc)
-                ->where('data', date('Y-m-d'))
-                ->where('valor', (string)$appointment->service->valor)
+                ->where('appointment_id', $appointment->id)
+                ->where('tipo', 'entrada')
                 ->first();
 
             if (!$exists) {
+                // Registrar a ENTRADA
                 $this->financialService->createTransaction([
                     'tipo' => 'entrada',
                     'descricao' => $desc,
                     'valor' => (string)$appointment->service->valor,
                     'data' => date('Y-m-d'),
-                    'forma_pagamento' => $request->forma_pagamento
+                    'forma_pagamento' => $request->forma_pagamento,
+                    'barber_id' => $appointment->barber_id,
+                    'appointment_id' => $appointment->id
                 ]);
+
+                // Regra de Comissão: apenas se houver mais de 1 barbeiro ativo
+                $activeBarbersCount = \App\Models\Barber::where('ativo', true)->count();
+                if ($activeBarbersCount > 1) {
+                    $comissaoPercentual = $appointment->service->comissao > 0 
+                        ? $appointment->service->comissao 
+                        : $appointment->barber->comissao_padrao;
+
+                    if ($comissaoPercentual > 0) {
+                        $valorComissao = ($appointment->service->valor * $comissaoPercentual) / 100;
+                        
+                        $this->financialService->createTransaction([
+                            'tipo' => 'saida',
+                            'descricao' => "Comissão: {$appointment->service->nome} - {$appointment->barber->nome}",
+                            'valor' => (string)$valorComissao,
+                            'data' => date('Y-m-d'),
+                            'forma_pagamento' => $request->forma_pagamento, // repassa o tipo original
+                            'barber_id' => $appointment->barber_id,
+                            'appointment_id' => $appointment->id
+                        ]);
+                    }
+                }
             }
         }
 
