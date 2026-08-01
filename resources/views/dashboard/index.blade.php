@@ -2,9 +2,9 @@
 @section('title', 'Dashboard') 
 @section('content')
 
-<div class="space-y-6">
+<div class="space-y-6 flex flex-col">
     <!-- Header -->
-    <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center order-1">
         <div>
             <h2 class="text-2xl font-bold text-gray-900 dark:text-white flex items-center">
                 <i class="fa-solid fa-chart-line text-electric-blue mr-3"></i> Visão Geral
@@ -19,8 +19,8 @@
         </div>
     </div>
 
-    <!-- Stats Grid -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    <!-- Stats Grid (Receitas e Indicadores) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 order-3 md:order-2">
         <!-- Agendamentos Hoje -->
         <div class="bg-white dark:bg-dark-card rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-6 relative overflow-hidden transition-all hover:shadow-md">
             <div class="flex items-center justify-between mb-4">
@@ -87,8 +87,8 @@
         </div>
     </div>
 
-    <!-- Live Queue Section -->
-    <div class="bg-white dark:bg-dark-card rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden">
+    <!-- Live Queue Section (Fila de Atendimento) -->
+    <div class="bg-white dark:bg-dark-card rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden order-2 md:order-3">
         <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-800 flex justify-between items-center bg-gray-50 dark:bg-gray-800/50">
             <h3 class="text-lg font-bold text-gray-900 dark:text-white flex items-center">
                 <i class="fa-solid fa-people-arrows text-electric-blue mr-2"></i> Fila de Atendimento (Hoje)
@@ -177,7 +177,7 @@
     </div>
 
     <!-- Bottom Section: Latest & Sidebar widgets -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 order-4">
         <!-- Últimos Agendamentos -->
         <div class="lg:col-span-2 bg-white dark:bg-dark-card rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden">
             <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-800 flex justify-between items-center bg-gray-50 dark:bg-gray-800/50">
