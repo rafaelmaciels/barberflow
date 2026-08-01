@@ -1,0 +1,5 @@
+aws ssm send-command `
+    --instance-ids "i-082847e5f89fe3d87" `
+    --document-name "AWS-RunShellScript" `
+    --comment "Populate 25 appointments" `
+    --parameters commands='["cd /var/www/barberflow", "php artisan tinker --execute=\"use App\Models\Appointment; use App\Models\Barber; use App\Models\Service; \$barbers = Barber::where('\''ativo'\'', true)->get(); \$services = Service::where('\''ativo'\'', true)->get(); if(\$barbers->count() > 0 && \$services->count() > 0) { for(\$i = 0; \$i < 25; \$i++) { \$b = \$barbers->random(); \$s = \$services->random(); \$h = rand(9, 17); \$m = rand(0, 1) == 0 ? '\''00'\'' : '\''30'\''; \$time = sprintf('\''%02d:%s:00'\'', \$h, \$m); Appointment::create(['\''cliente_nome'\'' => '\''Cliente Demo '\'' . rand(1000, 9999), '\''cliente_whatsapp'\'' => '\''1199999'\'' . rand(1000, 9999), '\''service_id'\'' => \$s->id, '\''barber_id'\'' => \$b->id, '\''data'\'' => date('\''Y-m-d'\''), '\''hora'\'' => \$time, '\''status'\'' => '\''agendado'\'']); } echo '\''Success'\''; } else { echo '\''Error'\''; }\""]'

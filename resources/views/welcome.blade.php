@@ -51,7 +51,14 @@
             let times = await res.json();
             
             let select = document.getElementById('hora_select');
-            select.innerHTML = '<option value=\"\" disabled selected>Escolha um horário</option>';
+            select.innerHTML = '';
+            let defaultOpt = document.createElement('option');
+            defaultOpt.value = '';
+            defaultOpt.disabled = true;
+            defaultOpt.selected = true;
+            defaultOpt.textContent = 'Escolha um horário';
+            select.appendChild(defaultOpt);
+            
             times.forEach(t => {
                 let opt = document.createElement('option');
                 opt.value = t;
@@ -315,6 +322,20 @@
             </div>
         </div>
     </main>
+    
+    <!-- Footer -->
+    <footer class="py-8 text-center text-sm text-gray-500 dark:text-gray-400 border-t border-gray-200 dark:border-gray-800 mt-auto bg-white/50 dark:bg-dark-card/50 backdrop-blur-sm">
+        <div class="container mx-auto px-4 space-y-2">
+            <p class="font-semibold text-gray-700 dark:text-gray-300">
+                BarberFlow &copy; 2026 &bull; Desenvolvido por Rafael Maciel
+            </p>
+            <div>
+                <a href="{{ route('login') }}" class="inline-flex items-center text-xs font-semibold text-electric-blue hover:underline">
+                    <i class="fa-solid fa-lock mr-1.5"></i> Acesso Restrito (Login / Dashboard)
+                </a>
+            </div>
+        </div>
+    </footer>
     
     <!-- Mobile Bottom Navigation for SaaS Feel -->
     <nav class="md:hidden fixed bottom-0 w-full bg-white dark:bg-dark-card border-t border-gray-200 dark:border-gray-800 z-50 pb-safe">

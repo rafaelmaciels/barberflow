@@ -42,3 +42,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Dark Mode:** CorreÃ§Ã£o de classes CSS hardcoded (como bg-white) no painel de Fila de Atendimento do Dashboard, permitindo a correta renderizaÃ§Ã£o e leitura em modo escuro.
 - **Dark Mode (SweetAlert):** AdiÃ§Ã£o de tema escuro global para todos os modais de notificaÃ§Ã£o interativos (SweetAlert2), alÃ©m da remoÃ§Ã£o de fundos amarelos (bg-warning) estÃ¡ticos no destaque de clientes em atendimento.
 
+

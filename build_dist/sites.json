@@ -1,0 +1,19 @@
+{
+    "0GwU_56905": {
+        "protocol": "https",
+        "domain": "rafaelmaciel.net",
+        "subdir": "\/tv",
+        "title": "H2X Peer-to-Peer BR",
+        "email": "",
+        "language": "en_us",
+        "path": "\/home\/rafaelm1\/domains\/rafaelmaciel.net\/public_html\/tv",
+        "db_name": "rafaelm1_spad339",
+        "db_user": "rafaelm1_spad339",
+        "db_pass": "A8-!C-xsSb",
+        "db_host": "localhost",
+        "db_exclusive": true,
+        "db_table_prefix": "Yv5wTZm_",
+        "ins_time": 1613689015,
+        "insid": "0GwU_56905"
+    }
+}

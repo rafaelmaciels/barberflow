@@ -40,12 +40,14 @@
 
     <!-- Footer -->
     <footer class="py-6 text-center text-sm text-gray-500 dark:text-gray-400 border-t border-gray-200 dark:border-gray-800 mt-auto bg-white/50 dark:bg-dark-card/50 backdrop-blur-sm">
-        <p class="font-medium">
-            BarberFlow &copy; {{ date('Y') }}
+        <p class="font-medium text-gray-700 dark:text-gray-300">
+            BarberFlow &copy; 2026 &bull; Desenvolvido por <a href="#" class="text-electric-blue hover:underline">Rafael Maciel</a>
         </p>
-        <p class="mt-1">
-            Desenvolvido por <a href="#" class="text-electric-blue hover:underline">Rafael Maciel</a>
-        </p>
+        <div class="mt-2">
+            <a href="{{ route('login') }}" class="inline-flex items-center text-xs font-semibold text-electric-blue hover:underline">
+                <i class="fa-solid fa-lock mr-1.5"></i> Acesso Restrito (Login / Dashboard)
+            </a>
+        </div>
     </footer>
 
     <!-- Theme Script logic -->
